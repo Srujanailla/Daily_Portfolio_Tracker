@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portfolio rules tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&family=Sofia+Sans+Condensed:wght@700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a newspaper markets desk; plain, exact, the verdict first.
+   IDEA: the closing-bell signal sheet: verdicts on top, the evidence grid below, a dossier per stock.
+   PICTURE: signal cards with buy/sell score bars, then a yes/no grid that reads as a heat strip.
+   COLOUR and TYPE: white or near-black ground, ink, buy green, sell vermilion; Sofia Sans Condensed + Instrument Sans.
+   LAYOUT: one column to 1240px; cards wrap; the matrix scrolls sideways with a sticky rule column. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f0d0c);--ink:light-dark(#141210,#f3efeb);--mute:light-dark(#5f5a55,#a8a19a);--line:light-dark(#e4e0dc,#2c2825);--soft:light-dark(#f6f4f2,#1a1715);--buy:light-dark(#0b7a4b,#3ccf8e);--sell:light-dark(#e0401a,#ff6a40);--watch:light-dark(#a86a00,#f0b440)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,52px)}h2{font-size:32px;margin-bottom:6px}h3{font-size:24px}
+.meta{color:var(--mute);font-size:14px;margin-top:10px}.note{background:var(--soft);border-left:3px solid var(--watch);padding:8px 12px;font-size:14px;margin-top:14px}
+.lead{color:var(--mute);margin:0 0 18px;max-width:70ch}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:16px;margin-top:24px}
+.card{border:1px solid var(--line);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:10px;text-decoration:none;color:inherit}
+.card.BUY{border-color:var(--buy);box-shadow:inset 0 4px 0 var(--buy)}.card.SELL{border-color:var(--sell);box-shadow:inset 0 4px 0 var(--sell)}
+.card .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.tk{font:800 30px/1 "Sofia Sans Condensed",sans-serif}.px{font-variant-numeric:tabular-nums;white-space:nowrap}
+.tag{font:700 13px/1 "Instrument Sans",sans-serif;padding:5px 9px;border-radius:99px;color:#fff;white-space:nowrap}
+.tag.BUY{background:var(--buy)}.tag.SELL{background:var(--sell)}.tag.WATCH{background:var(--watch)}.tag.NONE{background:var(--mute)}
+.bar{display:grid;grid-template-columns:3.2em 1fr 3em;align-items:center;gap:8px;font-size:13px}
+.bar i{display:block;height:10px;border-radius:5px;background:var(--soft);position:relative;overflow:hidden}
+.bar i b{position:absolute;inset:0 auto 0 0;border-radius:5px}
+.fired{font-size:14px;color:var(--mute);margin:0;padding-left:18px}
+.empty{border:1px dashed var(--line);border-radius:10px;padding:22px;color:var(--mute);margin-top:24px}
+.watch{margin-top:18px;font-size:14px;color:var(--mute)}.watch a{color:var(--ink)}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+table.m{border-collapse:collapse;width:100%;font-size:14px}
+.m th,.m td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+.m th:first-child,.m td:first-child{text-align:left;position:sticky;left:0;background:var(--bg);z-index:1;white-space:normal;min-width:190px}
+.m thead th{font-weight:600}.m thead a{color:inherit}
+.m tr.grp td{background:var(--soft);font-weight:600;text-align:left}
+.m td.c{cursor:pointer}.m td.y.buy{background:color-mix(in srgb,var(--buy) 18%,transparent);color:var(--buy);font-weight:600}
+.m td.y.sell{background:color-mix(in srgb,var(--sell) 18%,transparent);color:var(--sell);font-weight:600}.m td.n{color:var(--mute)}
+.m tr.tot td{font-weight:600}.m td.c:focus-visible,.m td.c:hover{outline:2px solid var(--ink);outline-offset:-2px}
+.rid{color:var(--mute);font-size:12px;margin-right:6px}
+#cell{min-height:24px;margin-top:10px;font-size:14px;color:var(--mute)}
+details.rep{border:1px solid var(--line);border-radius:10px;margin-top:12px}
+details.rep>summary{list-style:none;cursor:pointer;padding:14px 18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;min-height:44px}
+details.rep>summary::-webkit-details-marker{display:none}
+details.rep>summary::after{content:"+";margin-left:auto;font-size:22px;color:var(--mute)}details.rep[open]>summary::after{content:"\2212"}
+.body{padding:0 18px 18px;display:grid;gap:18px}
+.fig{position:relative;min-height:300px}.fig.sm{min-height:140px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.figt{font-size:13px;color:var(--mute);margin:0 0 4px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px}
+table.rt{border-collapse:collapse;width:100%;font-size:14px}.rt td,.rt th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px 18px;font-size:14px}.kv b{display:block;font-variant-numeric:tabular-nums}
+.strip{display:flex;gap:2px;height:22px}.strip span{flex:1;border-radius:2px;background:var(--soft)}
+.strip .BUY{background:var(--buy)}.strip .SELL{background:var(--sell)}.strip .WATCH{background:var(--watch)}
+details.paste{margin-top:28px;font-size:14px;color:var(--mute)}details.paste textarea{width:100%;min-height:120px;font:13px ui-monospace,monospace;margin-top:8px;background:var(--soft);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px}
+button{font:600 15px "Instrument Sans",sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer;margin-top:8px}
+a:focus-visible,summary:focus-visible,button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+@media(max-width:600px){.m th:first-child,.m td:first-child{min-width:140px}table{font-size:13px}}
+@media(prefers-reduced-motion:no-preference){.bar b{transition:width .6s ease}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1 id="headline">Loading signals</h1>
+  <div class="meta" id="stamp"></div>
+  <div id="banner"></div>
+  <div id="cards"></div>
+  <div class="watch" id="watch"></div>
+</div></header>
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>Every rule, every stock</h2>
+  <p class="lead">Yes means the rule holds on the latest close. Select a cell to see the number behind it. Thresholds live in rules.yaml.</p>
+  <div class="scroll"><table class="m" id="matrix"></table></div>
+  <div id="cell" aria-live="polite"></div>
+</div></section>
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>Stock reports</h2>
+  <p class="lead">Price with the 50 and 200-day averages, RSI, MACD, distance from the 200-day, and 90 days of signal history.</p>
+  <div id="reports"></div>
+  <details class="paste"><summary>Load a different signals.json</summary>
+    <textarea id="pasted" aria-label="signals.json contents" placeholder="Paste the contents of signals.json"></textarea>
+    <button id="load">Show this data</button> <span id="perr"></span>
+  </details>
+  <p class="meta">A rules tool for tracking, not financial advice.</p>
+</div></section>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num = (v, d = 2) => v == null ? "–" : Number(v).toLocaleString("en-US", {minimumFractionDigits: d, maximumFractionDigits: d});
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+let DATA = null; const drawers = [];
+
+function render(d) {
+  DATA = d; const S = d.stocks || [];
+  const clear = S.filter(s => s.signal === "BUY" || s.signal === "SELL");
+  const nb = clear.filter(s => s.signal === "BUY").length, ns = clear.length - nb;
+  $("#headline").textContent = clear.length ? `${clear.length} of ${S.length} holdings have a clear signal: ${nb} buy, ${ns} sell` : `No clear buy or sell signals across ${S.length} holdings`;
+  const asof = S.map(s => s.date).sort().at(-1) || "";
+  $("#stamp").textContent = `Closing prices as of ${asof} · updated ${(d.generated || "").replace("T", " ").slice(0, 16)} UTC`;
+  $("#banner").innerHTML = (d.sample ? `<div class="note">Sample prices for testing. The live version fills in once the daily job runs.</div>` : "") +
+    (d.errors || []).map(e => `<div class="note">${esc(e.ticker)} could not be loaded: ${esc(e.error)}</div>`).join("");
+  const sr = d.signal_rules || {};
+  $("#cards").innerHTML = clear.length ? `<div class="cards">${clear.map(card).join("")}</div>` :
+    `<div class="empty">Nothing clears the bar today. A clear buy needs ${esc(sr.clear_buy?.min_buy)}+ buy rules and a lead of ${esc(sr.clear_buy?.min_lead)} over sell rules; a clear sell needs ${esc(sr.clear_sell?.min_sell)}+ sell rules and a lead of ${esc(sr.clear_sell?.min_lead)}.</div>`;
+  const w = S.filter(s => s.signal === "WATCH");
+  $("#watch").innerHTML = w.length ? "Close to a signal: " + w.map(s => `<a href="#r-${esc(s.ticker)}">${esc(s.ticker)}</a> (buy ${s.buy}, sell ${s.sell})`).join(", ") : "";
+  matrix(d); reports(S);
+  requestAnimationFrame(() => document.querySelectorAll(".bar b[data-w]").forEach(b => b.style.width = b.dataset.w));
+  route();
+}
+
+function bar(label, v, max, cls) {
+  return `<div class="bar"><span>${label}</span><i><b data-w="${max ? v / max * 100 : 0}%" style="width:0;background:var(--${cls})"></b></i><span>${v} of ${max}</span></div>`;
+}
+function card(s) {
+  const fired = s.rules.filter(r => r.pass && r.side === (s.signal === "BUY" ? "buy" : "sell"));
+  return `<a class="card ${s.signal}" href="#r-${esc(s.ticker)}"><div class="top"><span class="tk">${esc(s.ticker)}</span><span class="tag ${s.signal}">Clear ${s.signal.toLowerCase()}</span></div>
+  <div class="px">$${num(s.close)} <span style="color:var(--${s.change_pct >= 0 ? "buy" : "sell"})">${s.change_pct >= 0 ? "+" : ""}${num(s.change_pct)}%</span> <span style="color:var(--mute)">${esc(s.name)}${s.value != null ? ` · ${esc(s.shares)} shares, $${num(s.value, 0)}` : ""}</span></div>
+  ${bar("Buy", s.buy, s.buy_max, "buy")}${bar("Sell", s.sell, s.sell_max, "sell")}
+  <ul class="fired">${fired.map(r => `<li>${esc(r.name)}: ${esc(r.detail)}</li>`).join("")}</ul></a>`;
+}
+
+function matrix(d) {
+  const S = d.stocks || [], rules = (d.rules || []).filter(r => r.enabled !== false);
+  const head = `<thead><tr><th scope="col">Rule</th>${S.map(s => `<th scope="col"><a href="#r-${esc(s.ticker)}">${esc(s.ticker)}</a><br><span class="tag ${s.signal}">${s.signal === "NONE" ? "None" : s.signal[0] + s.signal.slice(1).toLowerCase()}</span></th>`).join("")}</tr></thead>`;
+  const rows = side => rules.filter(r => r.side === side).map(r => `<tr><td><span class="rid">${esc(r.id)}</span>${esc(r.name)}</td>${S.map(s => {
+    const x = s.rules.find(q => q.id === r.id);
+    return x ? `<td class="c ${x.pass ? "y " + side : "n"}" tabindex="0" data-t="${esc(s.ticker)}" data-r="${esc(r.id)}">${x.pass ? "Yes" : "No"}</td>` : "<td>–</td>";
+  }).join("")}</tr>`).join("");
+  const tot = (side, k) => `<tr class="tot"><td>${side} score</td>${S.map(s => `<td>${s[k]} of ${s[k + "_max"]}</td>`).join("")}</tr>`;
+  $("#matrix").innerHTML = head + `<tbody><tr class="grp"><td colspan="${S.length + 1}">Buy rules</td></tr>${rows("buy")}${tot("Buy", "buy")}<tr class="grp"><td colspan="${S.length + 1}">Sell rules</td></tr>${rows("sell")}${tot("Sell", "sell")}</tbody>`;
+  $("#cell").textContent = "";
+}
+function showCell(td) {
+  const s = DATA.stocks.find(x => x.ticker === td.dataset.t), r = s?.rules.find(x => x.id === td.dataset.r);
+  if (r) $("#cell").textContent = `${s.ticker} · ${r.id} ${r.name}: ${r.pass ? "yes" : "no"}, ${r.detail}`;
+}
+
+function reports(S) {
+  drawers.length = 0;
+  $("#reports").innerHTML = S.map((s, i) => `<details class="rep" id="r-${esc(s.ticker)}" data-i="${i}"><summary><span class="tk">${esc(s.ticker)}</span><span class="tag ${s.signal}">${s.signal === "NONE" ? "No signal" : s.signal === "WATCH" ? "Watch" : "Clear " + s.signal.toLowerCase()}</span><span class="px">$${num(s.close)}</span><span style="color:var(--mute);font-size:14px">${esc(s.name)}${s.value != null ? ` · ${esc(s.shares)} shares, $${num(s.value, 0)}` : ""} · buy ${s.buy}/${s.buy_max} · sell ${s.sell}/${s.sell_max}</span></summary><div class="body"></div></details>`).join("");
+  document.querySelectorAll("details.rep").forEach(el => el.addEventListener("toggle", () => { if (el.open && !el.dataset.done) { el.dataset.done = 1; fill(el, S[+el.dataset.i]); } }));
+}
+function fill(el, s) {
+  const L = s.levels || {};
+  el.querySelector(".body").innerHTML = `
+  <div class="kv"><div>52-week high<b>$${num(L.high52)}</b></div><div>52-week low<b>$${num(L.low52)}</b></div><div>20-day swing low<b>$${num(L.swing_low_20)}</b></div><div>50-day average<b>$${num(L.sma50)}</b></div><div>200-day average<b>$${num(L.sma200)}</b></div></div>
+  <div><p class="figt">Close with 50-day (dashed) and 200-day (solid) averages, last ${s.history.length} sessions</p><div class="fig" data-k="price"><svg role="img" aria-label="${esc(s.ticker)} price chart"></svg></div></div>
+  <div class="two"><div><p class="figt">RSI(14), 30 and 70 lines</p><div class="fig sm" data-k="rsi"><svg role="img" aria-label="RSI"></svg></div></div>
+  <div><p class="figt">MACD histogram</p><div class="fig sm" data-k="macd"><svg role="img" aria-label="MACD histogram"></svg></div></div>
+  <div><p class="figt">Distance from the 200-day average, %</p><div class="fig sm" data-k="gap"><svg role="img" aria-label="Gap to 200-day"></svg></div></div>
+  <div><p class="figt">Signal over the last ${s.scores.length} sessions (green buy, red sell, amber watch)</p><div class="strip">${s.scores.map(x => `<span class="${x.sig}" title="${esc(x.d)}: buy ${x.buy}, sell ${x.sell}"></span>`).join("")}</div>
+  <p class="figt" style="margin-top:6px">${esc(s.scores[0]?.d)} to ${esc(s.scores.at(-1)?.d)}</p></div></div>
+  <table class="rt"><thead><tr><th>Rule</th><th>Result</th><th>Why</th></tr></thead><tbody>${s.rules.map(r => `<tr><td><span class="rid">${esc(r.id)}</span>${esc(r.name)}</td><td style="color:var(--${r.pass ? r.side : "mute"});font-weight:600">${r.pass ? "Yes" : "No"}</td><td>${esc(r.detail)}</td></tr>`).join("")}</tbody></table>`;
+  el.querySelectorAll(".fig").forEach(f => { const dr = () => chart(f, s); const ro = new ResizeObserver(dr); ro.observe(f); drawers.push(ro); });
+}
+
+function chart(f, s) {
+  const svg = f.querySelector("svg"), W = svg.clientWidth, H = svg.clientHeight; if (!W || !H) return;
+  const k = f.dataset.k, h = s.history, n = h.length, pl = 8, pr = W < 520 ? 44 : 56, pt = 8, pb = 18;
+  const X = i => pl + i / (n - 1) * (W - pl - pr);
+  const ink = css("--ink"), mute = css("--mute"), line = css("--line"), buy = css("--buy"), sell = css("--sell");
+  let keys, lo, hi, out = "";
+  if (k === "price") keys = ["c", "s50", "s200"]; else keys = [{rsi: "rsi", macd: "hist", gap: "gap"}[k]];
+  const vals = h.flatMap(r => keys.map(q => r[q])).filter(v => v != null);
+  lo = Math.min(...vals); hi = Math.max(...vals);
+  if (k === "rsi") { lo = Math.min(lo, 20); hi = Math.max(hi, 80); }
+  if (k !== "price") { lo = Math.min(lo, 0); hi = Math.max(hi, 0); }
+  const pad = (hi - lo) * 0.06 || 1; lo -= pad; hi += pad;
+  const Y = v => pt + (hi - v) / (hi - lo) * (H - pt - pb);
+  const ticks = k === "rsi" ? [30, 50, 70] : [lo + pad, (lo + hi) / 2, hi - pad];
+  ticks.forEach(t => out += `<line x1="${pl}" x2="${W - pr}" y1="${Y(t)}" y2="${Y(t)}" stroke="${line}" ${k === "rsi" && t !== 50 ? 'stroke-dasharray="3 3"' : ""}/><text x="${W - pr + 6}" y="${Y(t) + 4}" font-size="12" fill="${mute}">${num(t, k === "price" ? 0 : 0)}</text>`);
+  if (k !== "price" && k !== "rsi") out += `<line x1="${pl}" x2="${W - pr}" y1="${Y(0)}" y2="${Y(0)}" stroke="${mute}"/>`;
+  const path = q => { let d = "", on = false; h.forEach((r, i) => { if (r[q] == null) { on = false; return; } d += `${on ? "L" : "M"}${X(i).toFixed(1)} ${Y(r[q]).toFixed(1)}`; on = true; }); return d; };
+  if (k === "price") {
+    out += `<path d="${path("s200")}" fill="none" stroke="${mute}" stroke-width="1.5"/><path d="${path("s50")}" fill="none" stroke="${mute}" stroke-width="1.5" stroke-dasharray="5 4"/><path d="${path("c")}" fill="none" stroke="${ink}" stroke-width="2"/>`;
+    const last = h.at(-1); out += `<circle cx="${X(n - 1)}" cy="${Y(last.c)}" r="4" fill="${ink}"/>`;
+  } else if (k === "macd") {
+    const bw = Math.max(1, (W - pl - pr) / n - 1);
+    h.forEach((r, i) => { if (r.hist == null) return; const y = Y(Math.max(r.hist, 0)), hh = Math.abs(Y(r.hist) - Y(0)); out += `<rect x="${X(i) - bw / 2}" y="${y}" width="${bw}" height="${Math.max(hh, .5)}" fill="${r.hist >= 0 ? buy : sell}"/>`; });
+  } else {
+    out += `<path d="${path(keys[0])}" fill="none" stroke="${ink}" stroke-width="1.75"/>`;
+  }
+  if (W >= 520) out += `<text x="${pl}" y="${H - 4}" font-size="12" fill="${mute}">${esc(h[0].d)}</text><text x="${W - pr}" y="${H - 4}" font-size="12" fill="${mute}" text-anchor="end">${esc(h.at(-1).d)}</text>`;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.innerHTML = out;
+}
+
+function route() {
+  const id = location.hash.slice(1); if (!id.startsWith("r-")) return;
+  const el = document.getElementById(id); if (el && el.tagName === "DETAILS") { el.open = true; el.scrollIntoView({block: "start"}); }
+}
+window.addEventListener("hashchange", route);
+$("#matrix").addEventListener("click", e => { const td = e.target.closest("td.c"); if (td) showCell(td); });
+$("#matrix").addEventListener("keydown", e => { const td = e.target.closest("td.c"); if (td && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); showCell(td); } });
+$("#load").addEventListener("click", () => { try { render(JSON.parse($("#pasted").value)); $("#perr").textContent = ""; } catch (err) { $("#perr").textContent = "That isn't valid signals.json: " + err.message; } });
+
+const inline = document.getElementById("signals-data");
+if (inline) render(JSON.parse(inline.textContent));
+else fetch("signals.json", {cache: "no-store"}).then(r => r.json()).then(render).catch(e => { $("#headline").textContent = "Couldn't load signals.json"; $("#stamp").textContent = e.message; });
+}
+</script>
+</body>
+</html>

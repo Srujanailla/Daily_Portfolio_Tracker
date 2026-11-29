@@ -1,0 +1,29 @@
+# Rule settings. Change a number, set enabled: false, or add a per-ticker
+# override under `overrides`. Weights default to 1.
+
+signal:
+  clear_buy:  {min_buy: 5, min_lead: 2}   # buy score >= 5 and at least 2 more than sell score
+  clear_sell: {min_sell: 3, min_lead: 2}  # sell score >= 3 and at least 2 more than buy score
+  watch_margin: 1                          # 1 point short on score or lead = watch
+
+rules:
+  - {id: B1, side: buy,  type: rsi_below,         name: RSI oversold,            level: 30}
+  - {id: B2, side: buy,  type: gap200_below,      name: Deep below 200-day,      pct: 10}
+  - {id: B3, side: buy,  type: gap_narrowing,     name: Gap stopped widening,    days: 10}
+  - {id: B4, side: buy,  type: bullish_divergence, name: Bullish RSI divergence, days: 30}
+  - {id: B5, side: buy,  type: reclaim_sma,       name: Reclaimed 50-day,        sma: 50, days: 5}
+  - {id: B6, side: buy,  type: macd_cross_up,     name: MACD turned up,          days: 5}
+  - {id: B7, side: buy,  type: obv_rising,        name: Volume confirming,       days: 20}
+  - {id: B8, side: buy,  type: golden_cross,      name: Golden cross,            days: 20}
+  - {id: S1, side: sell, type: rsi_above,         name: RSI overbought,          level: 70}
+  - {id: S2, side: sell, type: gap200_above,      name: Stretched above 200-day, pct: 15}
+  - {id: S3, side: sell, type: death_cross_state, name: Death cross}
+  - {id: S4, side: sell, type: below_falling_200, name: Lost the 200-day}
+  - {id: S5, side: sell, type: macd_cross_down,   name: MACD turned down,        days: 5}
+  - {id: S6, side: sell, type: trailing_stop,     name: Trailing stop hit,       pct: 20}
+
+# Per-ticker overrides, by rule id. Example: silver swings harder than the S&P.
+overrides:
+  SLV:
+    B2: {pct: 25}
+    S6: {pct: 30}

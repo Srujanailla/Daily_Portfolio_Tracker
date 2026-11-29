@@ -1,0 +1,16 @@
+# Your holdings. Tickers use Yahoo Finance symbols (BRK.B is BRK-B there).
+holdings:
+  - {ticker: SLV,   shares: 95.5,  name: iShares Silver Trust}
+  - {ticker: EWS,   shares: 45.32, name: iShares MSCI Singapore ETF}
+  - {ticker: EMXC,  shares: 9.16,  name: iShares MSCI Emerging Markets ex China ETF}
+  - {ticker: VOO,   shares: 5.85,  name: Vanguard S&P 500 ETF}
+  - {ticker: NVDA,  shares: 1,     name: NVIDIA}
+  - {ticker: META,  shares: 2.73,  name: Meta Platforms}
+  - {ticker: VYM,   shares: 2.1,   name: Vanguard High Dividend Yield ETF}
+  - {ticker: GLD,   shares: 4,     name: SPDR Gold Shares}
+  - {ticker: RTO,   shares: 11.68, name: Rentokil Initial ADR}
+  - {ticker: GOOGL, shares: 3.2,   name: Alphabet Class A}
+  - {ticker: VDC,   shares: 0.35,  name: Vanguard Consumer Staples ETF}
+  - {ticker: DUOL,  shares: 1.5,   name: Duolingo}
+  - {ticker: VIOO,  shares: 0.285, name: Vanguard S&P Small-Cap 600 ETF}
+  - {ticker: BRK-B, shares: 2,     name: Berkshire Hathaway Class B}

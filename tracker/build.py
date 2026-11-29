@@ -59,7 +59,7 @@ def _clean(x):
     return x
 
 
-def build_one(ticker: str, name: str, df: pd.DataFrame, rules_cfg: dict, shares: float | None = None) -> dict:
+def build_one(ticker: str, name: str, df: pd.DataFrame, rules_cfg: dict) -> dict:
     df = add_indicators(df)
     rules = rules_cfg["rules"]
     ov = (rules_cfg.get("overrides") or {}).get(ticker, {})
@@ -82,8 +82,6 @@ def build_one(ticker: str, name: str, df: pd.DataFrame, rules_cfg: dict, shares:
     return {
         "ticker": ticker, "name": name, "date": df.index[-1].strftime("%Y-%m-%d"),
         "close": round(float(last["Close"]), 2),
-        "shares": shares,
-        "value": round(float(last["Close"]) * shares, 2) if shares else None,
         "change_pct": round(float(last["Close"] / prev["Close"] - 1) * 100, 2),
         **cls,
         "levels": {
@@ -110,7 +108,7 @@ def main(argv=None):
     for h in portfolio["holdings"]:
         t = h["ticker"].upper()
         try:
-            stocks.append(build_one(t, h.get("name", t), fetch(t), rules_cfg, h.get("shares")))
+            stocks.append(build_one(t, h.get("name", t), fetch(t), rules_cfg))
             print(f"{t}: {stocks[-1]['signal']} (buy {stocks[-1]['buy']}, sell {stocks[-1]['sell']})")
         except Exception as e:  # keep going; show the failure on the page
             errors.append({"ticker": t, "error": str(e)})

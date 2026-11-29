@@ -121,7 +121,7 @@ function bar(label, v, max, cls) {
 function card(s) {
   const fired = s.rules.filter(r => r.pass && r.side === (s.signal === "BUY" ? "buy" : "sell"));
   return `<a class="card ${s.signal}" href="#r-${esc(s.ticker)}"><div class="top"><span class="tk">${esc(s.ticker)}</span><span class="tag ${s.signal}">Clear ${s.signal.toLowerCase()}</span></div>
-  <div class="px">$${num(s.close)} <span style="color:var(--${s.change_pct >= 0 ? "buy" : "sell"})">${s.change_pct >= 0 ? "+" : ""}${num(s.change_pct)}%</span> <span style="color:var(--mute)">${esc(s.name)}${s.value != null ? ` · ${esc(s.shares)} shares, $${num(s.value, 0)}` : ""}</span></div>
+  <div class="px">$${num(s.close)} <span style="color:var(--${s.change_pct >= 0 ? "buy" : "sell"})">${s.change_pct >= 0 ? "+" : ""}${num(s.change_pct)}%</span> <span style="color:var(--mute)">${esc(s.name)}</span></div>
   ${bar("Buy", s.buy, s.buy_max, "buy")}${bar("Sell", s.sell, s.sell_max, "sell")}
   <ul class="fired">${fired.map(r => `<li>${esc(r.name)}: ${esc(r.detail)}</li>`).join("")}</ul></a>`;
 }
@@ -144,7 +144,7 @@ function showCell(td) {
 
 function reports(S) {
   drawers.length = 0;
-  $("#reports").innerHTML = S.map((s, i) => `<details class="rep" id="r-${esc(s.ticker)}" data-i="${i}"><summary><span class="tk">${esc(s.ticker)}</span><span class="tag ${s.signal}">${s.signal === "NONE" ? "No signal" : s.signal === "WATCH" ? "Watch" : "Clear " + s.signal.toLowerCase()}</span><span class="px">$${num(s.close)}</span><span style="color:var(--mute);font-size:14px">${esc(s.name)}${s.value != null ? ` · ${esc(s.shares)} shares, $${num(s.value, 0)}` : ""} · buy ${s.buy}/${s.buy_max} · sell ${s.sell}/${s.sell_max}</span></summary><div class="body"></div></details>`).join("");
+  $("#reports").innerHTML = S.map((s, i) => `<details class="rep" id="r-${esc(s.ticker)}" data-i="${i}"><summary><span class="tk">${esc(s.ticker)}</span><span class="tag ${s.signal}">${s.signal === "NONE" ? "No signal" : s.signal === "WATCH" ? "Watch" : "Clear " + s.signal.toLowerCase()}</span><span class="px">$${num(s.close)}</span><span style="color:var(--mute);font-size:14px">${esc(s.name)} · buy ${s.buy}/${s.buy_max} · sell ${s.sell}/${s.sell_max}</span></summary><div class="body"></div></details>`).join("");
   document.querySelectorAll("details.rep").forEach(el => el.addEventListener("toggle", () => { if (el.open && !el.dataset.done) { el.dataset.done = 1; fill(el, S[+el.dataset.i]); } }));
 }
 function fill(el, s) {

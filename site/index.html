@@ -61,10 +61,23 @@ details.paste{margin-top:28px;font-size:14px;color:var(--mute)}details.paste tex
 button{font:600 15px "Instrument Sans",sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer;margin-top:8px}
 a:focus-visible,summary:focus-visible,button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 @media(max-width:600px){.m th:first-child,.m td:first-child{min-width:140px}table{font-size:13px}}
+.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:0 max(5vw,16px)}
+.tabs .wrap{display:flex;gap:4px;overflow-x:auto}.tabs a{flex:none;display:flex;align-items:center;min-height:48px;padding:0 14px;color:var(--mute);text-decoration:none;font-weight:600;border-bottom:3px solid transparent}
+.tabs a[aria-current]{color:var(--ink);border-bottom-color:var(--ink)}
+.toc{display:flex;gap:8px;flex-wrap:nowrap;margin-top:18px;border:0;padding-bottom:4px}.toc a{flex:none;white-space:nowrap;font-size:14px;color:var(--ink);border:1px solid var(--line);border-radius:99px;padding:8px 12px;text-decoration:none}
+.ind article{border-top:1px solid var(--line);padding:26px 0;scroll-margin-top:60px;max-width:860px}
+.ind .uses{color:var(--buy);font-size:14px;font-weight:600;margin:6px 0 12px}
+.ind dl{display:grid;grid-template-columns:9.5em 1fr;gap:8px 18px;margin:0}.ind dt{font-weight:600}.ind dd{margin:0;max-width:68ch}
+.today{margin-top:14px;font-size:14px;color:var(--mute);background:var(--soft);border-radius:8px;padding:10px 12px}.today:empty{display:none}.today a{color:var(--ink)}
+.ill{width:100%;max-width:640px;height:auto;margin:4px 0 14px}.ill .p{stroke:var(--ink);stroke-width:2.5}.ill .f{stroke:var(--mute);stroke-width:2}.ill .s{stroke:var(--line);stroke-width:3}
+.ill .dot{fill:var(--buy)}.ill .lb{fill:var(--mute);font-size:13px}.ill .dn{stroke:var(--sell);stroke-width:2;stroke-dasharray:4 3}.ill .up{stroke:var(--buy);stroke-width:2;stroke-dasharray:4 3}
+@media(max-width:600px){.ind dl{grid-template-columns:1fr}.ind dt{margin-top:6px}}
 @media(prefers-reduced-motion:no-preference){.bar b{transition:width .6s ease}}
 </style>
 </head>
 <body>
+<nav class="tabs" aria-label="Views"><div class="wrap"><a href="#dashboard" id="t-dash" aria-current="page">Dashboard</a><a href="#indicators" id="t-ind">Indicator explanations</a></div></nav>
+<div id="view-dash">
 <header class="band"><div class="wrap">
   <h1 id="headline">Loading signals</h1>
   <div class="meta" id="stamp"></div>
@@ -88,6 +101,90 @@ a:focus-visible,summary:focus-visible,button:focus-visible{outline:2px solid var
   </details>
   <p class="meta">A rules tool for tracking, not financial advice.</p>
 </div></section>
+</div>
+<div id="view-ind" hidden>
+<header class="band"><div class="wrap">
+  <h1>What each indicator measures, and how the rules use it</h1>
+  <p class="lead" style="margin-top:14px">Every indicator here is calculated from five daily numbers: open, high, low, close and volume. Each one answers a single question. None should be used alone, and they matter most when several agree. Indicators describe what price and volume have done; they don't predict what happens next.</p>
+  <div class="scroll toc"><a href="#indicators" data-go="i-ma">Moving averages</a><a href="#indicators" data-go="i-gap">200-day gap</a><a href="#indicators" data-go="i-rsi">RSI</a><a href="#indicators" data-go="i-div">RSI divergence</a><a href="#indicators" data-go="i-macd">MACD</a><a href="#indicators" data-go="i-obv">Volume and OBV</a><a href="#indicators" data-go="i-stop">Trailing stop</a><a href="#indicators" data-go="i-bb">Bollinger Bands</a><a href="#indicators" data-go="i-sr">Support and resistance</a><a href="#indicators" data-go="i-fib">Fibonacci</a><a href="#indicators" data-go="i-atr">ATR</a><a href="#indicators" data-go="i-score">How signals are scored</a></div>
+</div></header>
+<section class="band" style="padding-top:0"><div class="wrap ind">
+
+<article id="i-ma"><h3>Moving averages: 50-day, 200-day, golden and death crosses</h3><p class="uses">Used by B5 Reclaimed 50-day, B8 Golden cross, S3 Death cross, S4 Lost the 200-day</p>
+<svg class="ill" viewBox="0 0 640 150" role="img" aria-label="Golden cross: the faster 50-day line crosses above the slower 200-day line after price turns up"><path d="M10 40 C120 60 170 130 250 125 S380 60 630 20" fill="none" class="p"/><path d="M10 55 C140 70 200 115 300 108 S460 60 630 40" fill="none" class="f" stroke-dasharray="6 5"/><path d="M10 80 C200 85 300 100 400 92 S560 75 630 66" fill="none" class="s"/><circle cx="428" cy="88" r="6" class="dot"/><text x="630" y="118" text-anchor="end" class="lb">Golden cross: 50-day crosses above 200-day</text><text x="14" y="144" class="lb">Solid dark: price · dashed: 50-day · light: 200-day (illustration, made-up prices)</text></svg>
+<dl><dt>What it is</dt><dd>The average closing price over the last 50 or 200 trading days. It smooths daily noise so the trend shows.</dd>
+<dt>How to read it</dt><dd>Price above a rising 200-day means a long-term uptrend; below a falling one means a downtrend. When the 50-day crosses above the 200-day it's a <b>golden cross</b> (bullish); when it crosses below, a <b>death cross</b> (bearish). The faster 50-day reacts first, so the lines only cross after price has already turned.</dd>
+<dt>Buy now or wait</dt><dd>Trend followers wait for price to get back above the 50-day, or for the 50-day to stop falling. Value buyers look at how far price sits below the 200-day (next card).</dd>
+<dt>Watch out for</dt><dd>Crosses lag. By the time a golden cross happens, much of the rebound is usually over.</dd></dl></article>
+
+<article id="i-gap"><h3>Distance from the 200-day average (the gap)</h3><p class="uses">Used by B2 Deep below 200-day, B3 Gap stopped widening, S2 Stretched above 200-day</p>
+<dl><dt>What it is</dt><dd>How far the close is above or below the 200-day average, in percent. A gap of −20% means price is 20% under its long-term average.</dd>
+<dt>How to read it</dt><dd>There's no universal "cheap" number; each asset has its own range. A calm index fund rarely strays more than 10 to 15% from its 200-day, while silver can go 30 to 40% below. That's why rules.yaml lets you set a wider threshold per ticker (SLV uses −25% instead of −10%).</dd>
+<dt>Buy now or wait</dt><dd>Value buyers use three approaches: compare today's gap with the asset's own past lows; wait for the gap to <b>stop widening</b> (the turn matters more than the level); or climb a ladder of confirmations: (a) the gap stops widening, (b) price closes back above the 50-day, (c) the 50-day flattens and turns up, (d) the golden cross. Value buyers often start small at (a) or (b); trend followers wait for (d). B3, B5 and B8 are steps (a), (b) and (d) of that ladder.</dd>
+<dt>Watch out for</dt><dd>A stretched gap can get more stretched. SLV's gap hit −30.6% on Oct 30, bounced to −23.7%, then widened to −39.5% on Nov 20.</dd></dl>
+<div class="today" data-k="gap" data-unit="%" data-label="Gap to the 200-day today"></div></article>
+
+<article id="i-rsi"><h3>RSI (Relative Strength Index, 14-day)</h3><p class="uses">Used by B1 RSI oversold (below 30), S1 RSI overbought (above 70)</p>
+<dl><dt>What it is</dt><dd>A 0 to 100 score comparing the size of recent up days with recent down days over 14 sessions. It uses Wilder's smoothing: RSI = 100 − 100 ÷ (1 + average gain ÷ average loss).</dd>
+<dt>How to read it</dt><dd>Above 70 is "overbought", below 30 is "oversold", 50 is neutral.</dd>
+<dt>Buy now or wait</dt><dd>A common approach is to wait for RSI to climb back above 30 rather than buying while it's still falling.</dd>
+<dt>Watch out for</dt><dd>In strong downtrends RSI can stay under 30 for weeks. Oversold is a condition, not a buy signal.</dd></dl>
+<div class="today" data-k="rsi" data-unit="" data-label="RSI today"></div></article>
+
+<article id="i-div"><h3>Bullish RSI divergence</h3><p class="uses">Used by B4 Bullish RSI divergence (30-day window)</p>
+<svg class="ill" viewBox="0 0 640 170" role="img" aria-label="Bullish divergence: price makes a lower low while RSI makes a higher low"><path d="M10 20 L120 70 L170 45 L300 95 L360 60 L470 105 L630 50" fill="none" class="p"/><line x1="300" y1="95" x2="470" y2="105" class="dn"/><text x="482" y="112" class="lb">price: lower low</text><path d="M10 120 L120 150 L170 130 L300 160 L360 135 L470 145 L630 120" fill="none" class="f"/><line x1="300" y1="160" x2="470" y2="145" class="up"/><text x="482" y="150" class="lb">RSI: higher low</text></svg>
+<dl><dt>What it is</dt><dd>Price makes a lower low, but RSI makes a higher low at the same time.</dd>
+<dt>How to read it</dt><dd>Price is still falling, but each push down has less force behind it. Selling is losing steam. The rule compares the lowest low of the last 10 sessions with the lowest low of the 20 before.</dd>
+<dt>Watch out for</dt><dd>Divergences can repeat several times before a real turn. Treat it as an early hint and look for confirmation (B5, B6, B7).</dd></dl></article>
+
+<article id="i-macd"><h3>MACD (Moving Average Convergence Divergence, 12/26/9)</h3><p class="uses">Used by B6 MACD turned up, S5 MACD turned down</p>
+<dl><dt>What it is</dt><dd>The gap between a 12-day and a 26-day exponential moving average (the MACD line), plus a 9-day average of that line (the signal line). The histogram in each report is MACD minus signal.</dd>
+<dt>How to read it</dt><dd>MACD crossing above its signal line is a bullish momentum shift; crossing below is bearish. A shrinking histogram means momentum is fading. Crosses below zero are weaker than crosses above zero.</dd>
+<dt>Buy now or wait</dt><dd>Waiting for a bullish crossover filters out some false bottoms, at the cost of buying a little higher.</dd>
+<dt>Watch out for</dt><dd>MACD whipsaws in choppy markets, as it did for SLV from Nov 9 to 16.</dd></dl>
+<div class="today" data-k="hist" data-unit="" data-label="MACD histogram today"></div></article>
+
+<article id="i-obv"><h3>Volume and OBV (On-Balance Volume)</h3><p class="uses">Used by B7 Volume confirming (OBV higher than 20 days ago)</p>
+<dl><dt>What it is</dt><dd>Volume is how many shares traded. OBV is a running total that adds the day's volume on up days and subtracts it on down days.</dd>
+<dt>How to read it</dt><dd>Moves on high volume mean more. A very high-volume day with a sharp reversal can signal <b>capitulation</b>, when the last sellers give up. If price makes new lows but OBV doesn't, buyers may be quietly accumulating.</dd>
+<dt>Buy now or wait</dt><dd>Look for rising OBV, and up days on heavier volume than down days, before trusting a bottom.</dd>
+<dt>Watch out for</dt><dd>One big volume day can come from fund rebalancing or options expiry, not a change in conviction.</dd></dl></article>
+
+<article id="i-stop"><h3>Trailing stop from the 52-week high</h3><p class="uses">Used by S6 Trailing stop hit (20% by default, 30% for SLV)</p>
+<dl><dt>What it is</dt><dd>How far the close has fallen from the highest price of the past year.</dd>
+<dt>How to read it</dt><dd>A drop past your set limit says the position has moved well against you. It's a risk check, not a forecast: it fires at bottoms too, which is why it counts toward sell but can be outweighed by buy rules.</dd>
+<dt>Watch out for</dt><dd>Set it wider for volatile holdings, or it will fire on normal swings.</dd></dl></article>
+
+<h2 style="margin-top:40px">Context indicators (in the write-ups, not scored)</h2>
+<p class="lead">These came up in the SLV and VOO assessments. They need judgement or a chosen reference point, so they aren't automatic yes/no rules yet.</p>
+
+<article id="i-bb"><h3>Bollinger Bands (20-day, 2 standard deviations)</h3>
+<dl><dt>What it is</dt><dd>A 20-day average with bands two standard deviations above and below; about 95% of closes usually fall inside.</dd>
+<dt>How to read it</dt><dd>A close below the lower band means price is unusually far below its recent average. Closing back inside after closing outside is a common reversal trigger. Wide bands mean high volatility; narrow bands often come before a big move.</dd>
+<dt>Watch out for</dt><dd>In strong trends price can "walk the band" lower for many days.</dd></dl></article>
+
+<article id="i-sr"><h3>Support and resistance</h3>
+<dl><dt>What it is</dt><dd>Prices where a stock has repeatedly stopped falling (support) or stopped rising (resistance): old highs, lows and breakdown points. Each report lists the 52-week high and low and the 20-day swing low.</dd>
+<dt>How to read it</dt><dd>A broken support level often becomes resistance on the way back up. The more times a level has held, the more it matters.</dd>
+<dt>Buy now or wait</dt><dd>Buying near support with a stop just below it keeps the risk defined. Waiting for a break above resistance gives confirmation at a higher price.</dd></dl></article>
+
+<article id="i-fib"><h3>Fibonacci retracements</h3>
+<dl><dt>What it is</dt><dd>Levels at 23.6%, 38.2%, 50%, 61.8% and 78.6% of a prior move, used to estimate where a pullback might stop or a bounce might stall.</dd>
+<dt>How to read it</dt><dd>In a downtrend, levels measured from the last high to the low act as resistance on a bounce. Many bounces stall in the 38.2% to 61.8% zone.</dd></dl></article>
+
+<article id="i-atr"><h3>ATR (Average True Range, 14-day)</h3>
+<dl><dt>What it is</dt><dd>The average size of a day's full price range, including gaps.</dd>
+<dt>How to read it</dt><dd>It tells you what a normal daily swing is, which helps set a stop that isn't hit by ordinary noise.</dd></dl></article>
+
+<article id="i-score"><h3>How the dashboard turns rules into a signal</h3>
+<dl><dt>Scores</dt><dd>Each yes adds its weight (1 by default) to the buy or sell score. B1 to B4 catch a washed-out price; B5 to B8 confirm a turn. S1 and S2 flag stretched prices; S3 to S6 flag a broken trend.</dd>
+<dt>Clear buy</dt><dd>Buy score of 5 or more, and at least 2 more than the sell score.</dd>
+<dt>Clear sell</dt><dd>Sell score of 3 or more, and at least 2 more than the buy score.</dd>
+<dt>Watch</dt><dd>One point short on the score or the lead.</dd>
+<dt>Why a lead, not a cap</dt><dd>A beaten-down stock almost always trips the death cross and 200-day sell rules, so requiring "no sell rules" would block every buy near a bottom. The SLV write-up showed this tension: 5 of 5 bounce checks yes and 0 of 5 trend checks yes on the same day.</dd></dl>
+<p class="meta">All thresholds live in rules.yaml in the repo. Educational, not financial advice.</p></article>
+</div></section>
+</div>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -191,15 +288,27 @@ function chart(f, s) {
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.innerHTML = out;
 }
 
+function today() {
+  document.querySelectorAll(".today").forEach(el => {
+    const k = el.dataset.k, rows = (DATA?.stocks || []).map(s => ({t: s.ticker, v: s.history?.at(-1)?.[k]})).filter(r => r.v != null).sort((a, b) => a.v - b.v);
+    el.innerHTML = rows.length ? `<b>${esc(el.dataset.label)}</b>, lowest to highest: ` + rows.map(r => `<a href="#r-${esc(r.t)}">${esc(r.t)}</a> ${num(r.v, 1)}${esc(el.dataset.unit)}`).join(" · ") : "";
+  });
+}
 function route() {
-  const id = location.hash.slice(1); if (!id.startsWith("r-")) return;
+  const id = location.hash.slice(1), ind = id === "indicators";
+  $("#view-ind").hidden = !ind; $("#view-dash").hidden = ind;
+  $("#t-ind").toggleAttribute("aria-current", ind); $("#t-dash").toggleAttribute("aria-current", !ind);
+  if (ind) { today(); window.scrollTo(0, 0); return; }
+  if (!id.startsWith("r-")) return;
   const el = document.getElementById(id); if (el && el.tagName === "DETAILS") { el.open = true; el.scrollIntoView({block: "start"}); }
 }
+document.querySelector(".toc").addEventListener("click", e => { const a = e.target.closest("a[data-go]"); if (a) { e.preventDefault(); document.getElementById(a.dataset.go)?.scrollIntoView({block: "start"}); } });
 window.addEventListener("hashchange", route);
 $("#matrix").addEventListener("click", e => { const td = e.target.closest("td.c"); if (td) showCell(td); });
 $("#matrix").addEventListener("keydown", e => { const td = e.target.closest("td.c"); if (td && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); showCell(td); } });
 $("#load").addEventListener("click", () => { try { render(JSON.parse($("#pasted").value)); $("#perr").textContent = ""; } catch (err) { $("#perr").textContent = "That isn't valid signals.json: " + err.message; } });
 
+route();
 const inline = document.getElementById("signals-data");
 if (inline) render(JSON.parse(inline.textContent));
 else fetch("signals.json", {cache: "no-store"}).then(r => r.json()).then(render).catch(e => { $("#headline").textContent = "Couldn't load signals.json"; $("#stamp").textContent = e.message; });

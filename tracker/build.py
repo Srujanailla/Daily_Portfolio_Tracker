@@ -59,10 +59,22 @@ def _clean(x):
     return x
 
 
-def build_one(ticker: str, name: str, df: pd.DataFrame, rules_cfg: dict) -> dict:
+def merged_overrides(ticker: str, asset_type: str | None, rules_cfg: dict) -> dict:
+    """Asset-type settings first, then per-ticker overrides on top (per rule id)."""
+    out: dict = {}
+    for layer in ((rules_cfg.get("asset_types") or {}).get(asset_type) or {},
+                  (rules_cfg.get("overrides") or {}).get(ticker) or {}):
+        for rid, params in layer.items():
+            out[rid] = {**out.get(rid, {}), **(params or {})}
+    return out
+
+
+def build_one(ticker: str, name: str, df: pd.DataFrame, rules_cfg: dict, asset_type: str | None = None) -> dict:
     df = add_indicators(df)
     rules = rules_cfg["rules"]
-    ov = (rules_cfg.get("overrides") or {}).get(ticker, {})
+    if asset_type and asset_type not in (rules_cfg.get("asset_types") or {}):
+        raise ValueError(f"unknown asset type '{asset_type}' (add it under asset_types in rules.yaml)")
+    ov = merged_overrides(ticker, asset_type, rules_cfg)
     results = evaluate(df, rules, ov)
     cls = classify(results, rules_cfg["signal"])
 
@@ -80,7 +92,7 @@ def build_one(ticker: str, name: str, df: pd.DataFrame, rules_cfg: dict) -> dict
 
     last, prev = df.iloc[-1], df.iloc[-2]
     return {
-        "ticker": ticker, "name": name, "date": df.index[-1].strftime("%Y-%m-%d"),
+        "ticker": ticker, "name": name, "type": asset_type, "date": df.index[-1].strftime("%Y-%m-%d"),
         "close": round(float(last["Close"]), 2),
         "change_pct": round(float(last["Close"] / prev["Close"] - 1) * 100, 2),
         **cls,
@@ -108,7 +120,7 @@ def main(argv=None):
     for h in portfolio["holdings"]:
         t = h["ticker"].upper()
         try:
-            stocks.append(build_one(t, h.get("name", t), fetch(t), rules_cfg))
+            stocks.append(build_one(t, h.get("name", t), fetch(t), rules_cfg, h.get("type")))
             print(f"{t}: {stocks[-1]['signal']} (buy {stocks[-1]['buy']}, sell {stocks[-1]['sell']})")
         except Exception as e:  # keep going; show the failure on the page
             errors.append({"ticker": t, "error": str(e)})

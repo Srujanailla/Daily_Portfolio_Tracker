@@ -22,8 +22,41 @@ rules:
   - {id: S5, side: sell, type: macd_cross_down,   name: MACD turned down,        days: 5}
   - {id: S6, side: sell, type: trailing_stop,     name: Trailing stop hit,       pct: 20}
 
-# Per-ticker overrides, by rule id. Example: silver swings harder than the S&P.
+# Settings per asset type (set `type` on each holding in portfolio.yaml).
+# Numbers come from 10 years of each group's daily history (see the
+# "Recommended rule overrides by asset type" write-up). enabled: false switches a rule off.
+asset_types:
+  broad_index:            # VOO, VIOO: buy dips, don't sell strength
+    B1: {level: 35}
+    B2: {pct: 7}
+    S1: {enabled: false}
+    S2: {enabled: false}
+  defensive:              # VYM, VDC, BRK-B: calm, rarely far from the 200-day
+    B1: {level: 35}
+    B2: {pct: 5}
+    S1: {enabled: false}
+    S2: {enabled: false}
+    S6: {pct: 15}
+  international:          # EWS, EMXC
+    B2: {pct: 9}
+    S2: {enabled: false}
+  commodity:              # SLV, GLD
+    S2: {enabled: false}
+  large_cap:              # NVDA, META, GOOGL, RTO: momentum persists, wide swings
+    S2: {enabled: false}
+  high_growth:            # DUOL: very volatile; oversold has kept falling
+    B1: {enabled: false}
+    B2: {pct: 45}
+    S2: {pct: 46}
+    S6: {pct: 55}
+
+# Per-ticker overrides, applied on top of the asset type.
 overrides:
-  SLV:
-    B2: {pct: 25}
-    S6: {pct: 30}
+  SLV:   {B2: {pct: 12}, S2: {enabled: true, pct: 25}, S6: {pct: 30}}
+  GLD:   {B2: {pct: 6}, S6: {pct: 16}}
+  VIOO:  {B1: {level: 30}, B2: {pct: 8}}
+  BRK-B: {B2: {pct: 6}, S6: {pct: 20}}
+  NVDA:  {B2: {pct: 20}, S6: {pct: 45}}
+  META:  {B2: {pct: 24}, S6: {pct: 40}}
+  GOOGL: {S6: {pct: 25}}
+  RTO:   {B2: {pct: 16}, S2: {enabled: true, pct: 18}, S6: {pct: 32}}

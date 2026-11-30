@@ -228,7 +228,7 @@ function matrix(d) {
   const head = `<thead><tr><th scope="col">Rule</th>${S.map(s => `<th scope="col"><a href="#r-${esc(s.ticker)}">${esc(s.ticker)}</a><br><span class="tag ${s.signal}">${s.signal === "NONE" ? "None" : s.signal[0] + s.signal.slice(1).toLowerCase()}</span></th>`).join("")}</tr></thead>`;
   const rows = side => rules.filter(r => r.side === side).map(r => `<tr><td><span class="rid">${esc(r.id)}</span>${esc(r.name)}</td>${S.map(s => {
     const x = s.rules.find(q => q.id === r.id);
-    return x ? `<td class="c ${x.pass ? "y " + side : "n"}" tabindex="0" data-t="${esc(s.ticker)}" data-r="${esc(r.id)}">${x.pass ? "Yes" : "No"}</td>` : "<td>–</td>";
+    return x ? `<td class="c ${x.pass ? "y " + side : "n"}" tabindex="0" data-t="${esc(s.ticker)}" data-r="${esc(r.id)}">${x.pass ? "Yes" : "No"}</td>` : `<td class="n" title="Switched off for this holding">off</td>`;
   }).join("")}</tr>`).join("");
   const tot = (side, k) => `<tr class="tot"><td>${side} score</td>${S.map(s => `<td>${s[k]} of ${s[k + "_max"]}</td>`).join("")}</tr>`;
   $("#matrix").innerHTML = head + `<tbody><tr class="grp"><td colspan="${S.length + 1}">Buy rules</td></tr>${rows("buy")}${tot("Buy", "buy")}<tr class="grp"><td colspan="${S.length + 1}">Sell rules</td></tr>${rows("sell")}${tot("Sell", "sell")}</tbody>`;
@@ -241,7 +241,7 @@ function showCell(td) {
 
 function reports(S) {
   drawers.length = 0;
-  $("#reports").innerHTML = S.map((s, i) => `<details class="rep" id="r-${esc(s.ticker)}" data-i="${i}"><summary><span class="tk">${esc(s.ticker)}</span><span class="tag ${s.signal}">${s.signal === "NONE" ? "No signal" : s.signal === "WATCH" ? "Watch" : "Clear " + s.signal.toLowerCase()}</span><span class="px">$${num(s.close)}</span><span style="color:var(--mute);font-size:14px">${esc(s.name)} · buy ${s.buy}/${s.buy_max} · sell ${s.sell}/${s.sell_max}</span></summary><div class="body"></div></details>`).join("");
+  $("#reports").innerHTML = S.map((s, i) => `<details class="rep" id="r-${esc(s.ticker)}" data-i="${i}"><summary><span class="tk">${esc(s.ticker)}</span><span class="tag ${s.signal}">${s.signal === "NONE" ? "No signal" : s.signal === "WATCH" ? "Watch" : "Clear " + s.signal.toLowerCase()}</span><span class="px">$${num(s.close)}</span><span style="color:var(--mute);font-size:14px">${esc(s.name)}${s.type ? " · " + esc(String(s.type).replace("_", " ")) : ""} · buy ${s.buy}/${s.buy_max} · sell ${s.sell}/${s.sell_max}</span></summary><div class="body"></div></details>`).join("");
   document.querySelectorAll("details.rep").forEach(el => el.addEventListener("toggle", () => { if (el.open && !el.dataset.done) { el.dataset.done = 1; fill(el, S[+el.dataset.i]); } }));
 }
 function fill(el, s) {

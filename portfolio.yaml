@@ -1,16 +1,17 @@
 # Your holdings. Tickers use Yahoo Finance symbols (BRK.B is BRK-B there).
+# type picks a group of thresholds from asset_types in rules.yaml.
 holdings:
-  - {ticker: SLV,   name: iShares Silver Trust}
-  - {ticker: EWS,   name: iShares MSCI Singapore ETF}
-  - {ticker: EMXC,  name: iShares MSCI Emerging Markets ex China ETF}
-  - {ticker: VOO,   name: Vanguard S&P 500 ETF}
-  - {ticker: NVDA,  name: NVIDIA}
-  - {ticker: META,  name: Meta Platforms}
-  - {ticker: VYM,   name: Vanguard High Dividend Yield ETF}
-  - {ticker: GLD,   name: SPDR Gold Shares}
-  - {ticker: RTO,   name: Rentokil Initial ADR}
-  - {ticker: GOOGL, name: Alphabet Class A}
-  - {ticker: VDC,   name: Vanguard Consumer Staples ETF}
-  - {ticker: DUOL,  name: Duolingo}
-  - {ticker: VIOO,  name: Vanguard S&P Small-Cap 600 ETF}
-  - {ticker: BRK-B, name: Berkshire Hathaway Class B}
+  - {ticker: SLV,   type: commodity,    name: iShares Silver Trust}
+  - {ticker: EWS,   type: international, name: iShares MSCI Singapore ETF}
+  - {ticker: EMXC,  type: international, name: iShares MSCI Emerging Markets ex China ETF}
+  - {ticker: VOO,   type: broad_index,  name: Vanguard S&P 500 ETF}
+  - {ticker: NVDA,  type: large_cap,    name: NVIDIA}
+  - {ticker: META,  type: large_cap,    name: Meta Platforms}
+  - {ticker: VYM,   type: defensive,    name: Vanguard High Dividend Yield ETF}
+  - {ticker: GLD,   type: commodity,    name: SPDR Gold Shares}
+  - {ticker: RTO,   type: large_cap,    name: Rentokil Initial ADR}
+  - {ticker: GOOGL, type: large_cap,    name: Alphabet Class A}
+  - {ticker: VDC,   type: defensive,    name: Vanguard Consumer Staples ETF}
+  - {ticker: DUOL,  type: high_growth,  name: Duolingo}
+  - {ticker: VIOO,  type: broad_index,  name: Vanguard S&P Small-Cap 600 ETF}
+  - {ticker: BRK-B, type: defensive,    name: Berkshire Hathaway Class B}

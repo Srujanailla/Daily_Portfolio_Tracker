@@ -134,10 +134,11 @@ def evaluate(df: pd.DataFrame, rules: list[dict], overrides: dict | None = None)
     overrides = overrides or {}
     results = []
     for r in rules:
-        if r.get("enabled", True) is False:
+        ov = dict(overrides.get(r["id"], {}))
+        if ov.pop("enabled", r.get("enabled", True)) is False:
             continue
         params = {k: v for k, v in r.items() if k in PARAM_KEYS}
-        params.update(overrides.get(r["id"], {}))
+        params.update(ov)
         fn = RULE_TYPES[r["type"]]
         try:
             ok, value, detail = fn(df, **params)

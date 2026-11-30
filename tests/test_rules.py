@@ -44,6 +44,16 @@ class Rules(unittest.TestCase):
         self.assertFalse(tight["B2"]["pass"])
         self.assertTrue(base["B2"]["pass"])
 
+    def test_asset_type_then_ticker_override(self):
+        from tracker.build import merged_overrides
+        ov = merged_overrides("SLV", "commodity", CFG)
+        self.assertEqual(ov["S2"], {"enabled": True, "pct": 25})
+        df = frame(np.linspace(100, 200, 300))
+        ids = {x["id"] for x in evaluate(df, CFG["rules"], merged_overrides("VOO", "broad_index", CFG))}
+        self.assertNotIn("S1", ids); self.assertNotIn("S2", ids); self.assertIn("S6", ids)
+        slv = {x["id"]: x for x in evaluate(df, CFG["rules"], ov)}
+        self.assertEqual(slv["S2"]["params"]["pct"], 25)
+
     def test_classify(self):
         mk = lambda side, n, tot: [{"side": side, "weight": 1, "pass": i < n} for i in range(tot)]
         sig = CFG["signal"]

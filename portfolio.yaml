@@ -15,3 +15,4 @@ holdings:
   - {ticker: DUOL,  type: high_growth,  name: Duolingo}
   - {ticker: VIOO,  type: broad_index,  name: Vanguard S&P Small-Cap 600 ETF}
   - {ticker: BRK-B, type: defensive,    name: Berkshire Hathaway Class B}
+  - {ticker: SOXX,  type: large_cap,    name: iShares Semiconductor ETF}
